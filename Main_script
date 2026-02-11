@@ -1,0 +1,67 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+clear
+echo "🔥 LLaMA.cpp Offline AI Installer for Termux 🔥"
+sleep 2
+
+echo "📦 Updating Termux..."
+pkg update -y && pkg upgrade -y
+
+echo "📦 Installing Dependencies..."
+pkg install -y git cmake clang make wget curl
+
+cd $HOME
+
+if [ ! -d "llama.cpp" ]; then
+    echo "📥 Cloning llama.cpp..."
+    git clone https://github.com/ggerganov/llama.cpp.git
+fi
+
+cd llama.cpp
+
+echo "⚙ Building llama.cpp..."
+cmake -B build
+cmake --build build --config Release
+
+mkdir -p models
+cd models
+
+clear
+echo "Choose Model to Download:"
+echo "1️⃣  Small  - TinyLlama 1.1B (Fast, Low RAM)"
+echo "2️⃣  Medium - Phi-2 2.7B (Balanced)"
+echo "3️⃣  Large  - Mistral 7B Q4 (Needs 8GB RAM)"
+echo "4️⃣  Exit"
+echo ""
+read -p "Enter choice (1-4): " choice
+
+case $choice in
+  1)
+    echo "⬇ Downloading TinyLlama..."
+    wget -O tinyllama.gguf https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf
+    MODEL="tinyllama.gguf"
+    ;;
+  2)
+    echo "⬇ Downloading Phi-2..."
+    wget -O phi2.gguf https://huggingface.co/TheBloke/phi-2-GGUF/resolve/main/phi-2.Q4_K_M.gguf
+    MODEL="phi2.gguf"
+    ;;
+  3)
+    echo "⬇ Downloading Mistral 7B..."
+    wget -O mistral7b.gguf https://huggingface.co/TheBloke/Mistral-7B-Instruct-v0.2-GGUF/resolve/main/mistral-7b-instruct-v0.2.Q4_K_M.gguf
+    MODEL="mistral7b.gguf"
+    ;;
+  4)
+    echo "Exiting..."
+    exit
+    ;;
+  *)
+    echo "Invalid choice"
+    exit
+    ;;
+esac
+
+cd $HOME/llama.cpp
+
+echo "🚀 Starting Offline AI..."
+./build/bin/llama-cli -m models/$MODEL
